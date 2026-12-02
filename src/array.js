@@ -39,14 +39,14 @@ function array(method, data) {
                         process.emit("usage", {
                             type: "egress",
                             data: { sql },
-                            organization_id: data.organization_id
+                            organizationId: data.organizationId
                         });
 
                         const [rows] = await pool.query(sql);
                         process.emit("usage", {
                             type: "ingress",
                             data: rows,
-                            organization_id: data.organization_id
+                            organizationId: data.organizationId
                         });
 
                         for (let row of rows) {
@@ -88,7 +88,7 @@ function array(method, data) {
                                 const sql = `
                                     CREATE TABLE IF NOT EXISTS \`${array.replace(/`/g, "")}\` (
                                         _id VARCHAR(50) PRIMARY KEY,
-                                        organization_id VARCHAR(50),
+                                        organizationId VARCHAR(50),
                                         data JSON,
                                         created JSON,
                                         updated JSON
@@ -97,7 +97,7 @@ function array(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { sql },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 await pool.query(sql);
@@ -120,7 +120,7 @@ function array(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { sql },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
 
                                     await pool.query(sql);
@@ -144,7 +144,7 @@ function array(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { sql },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
 
                                     await pool.query(sql);

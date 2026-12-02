@@ -74,7 +74,7 @@ function object(method, data) {
                             delete data[type][i].$array;
 
                             let queryFilter = isFilter ? data.filter : (data[type][i].filter || null);
-                            let { sqlWhere, params } = compileFilterToSQL(queryFilter, data.organization_id);
+                            let { sqlWhere, params } = compileFilterToSQL(queryFilter, data.organizationId);
 
                             if (method === "create") {
                                 data[type][i] = replaceArray(data[type][i]);
@@ -82,21 +82,21 @@ function object(method, data) {
                                 delete data[type][i].modified;
 
                                 const id = data[type][i]._id || `row_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-                                const orgId = data.organization_id;
+                                const orgId = data.organizationId;
                                 const created = {
                                     on: new Date(data.timeStamp),
-                                    by: data.user_id || data.clientId
+                                    by: data.userId || data.clientId
                                 };
 
                                 const recordPayload = { ...data[type][i] };
                                 delete recordPayload._id;
-                                delete recordPayload.organization_id;
+                                delete recordPayload.organizationId;
                                 delete recordPayload.created;
                                 delete recordPayload.updated;
                                 delete recordPayload.modified;
 
                                 const sql = `
-                                    INSERT INTO \`${array.replace(/`/g, "")}\` (_id, organization_id, data, created, updated)
+                                    INSERT INTO \`${array.replace(/`/g, "")}\` (_id, organizationId, data, created, updated)
                                     VALUES (?, ?, ?, ?, ?);
                                 `;
                                 const queryParams = [id, orgId, JSON.stringify(recordPayload), JSON.stringify(created), JSON.stringify(created)];
@@ -104,12 +104,12 @@ function object(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { sql, queryParams },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 await pool.query(sql, queryParams);
 
-                                const selectSql = `SELECT * FROM \`${array.replace(/`/g, "")}\` WHERE _id = ? AND organization_id = ?`;
+                                const selectSql = `SELECT * FROM \`${array.replace(/`/g, "")}\` WHERE _id = ? AND organizationId = ?`;
                                 const [createdDocs] = await pool.query(selectSql, [id, orgId]);
                                 if (createdDocs.length > 0) {
                                     const formattedDoc = parseSqlRow(createdDocs[0]);
@@ -122,7 +122,7 @@ function object(method, data) {
                                 if (data.filter && data.filter.sort) {
                                     const sortClauses = data.filter.sort.map(s => {
                                         let dir = s.direction === -1 || s.direction === "desc" ? "DESC" : "ASC";
-                                        if (["_id", "organization_id"].includes(s.key)) {
+                                        if (["_id", "organizationId"].includes(s.key)) {
                                             return `\`${s.key}\` ${dir}`;
                                         }
                                         return `JSON_UNQUOTE(JSON_EXTRACT(data, '$.${s.key}')) ${dir}`;
@@ -137,21 +137,21 @@ function object(method, data) {
                                 }
 
                                 if (data[type][i]._id && !isFilter) {
-                                    sql = `SELECT * FROM \`${array.replace(/`/g, "")}\` WHERE _id = ? AND organization_id = ?`;
-                                    params = [data[type][i]._id, data.organization_id];
+                                    sql = `SELECT * FROM \`${array.replace(/`/g, "")}\` WHERE _id = ? AND organizationId = ?`;
+                                    params = [data[type][i]._id, data.organizationId];
                                 }
 
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { sql, params },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 const [rows] = await pool.query(sql, params);
                                 process.emit("usage", {
                                     type: "ingress",
                                     data: rows,
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 if (isFilter) {
@@ -208,7 +208,7 @@ function object(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { selectSql, params },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     const [selectRows] = await pool.query(selectSql, params);
 
@@ -223,8 +223,8 @@ function object(method, data) {
                             else if (method === "delete") {
                                 let sql, queryParams;
                                 if (data[type][i]._id) {
-                                    sql = `DELETE FROM \`${array.replace(/`/g, "")}\` WHERE _id = ? AND organization_id = ?;`;
-                                    queryParams = [data[type][i]._id, data.organization_id];
+                                    sql = `DELETE FROM \`${array.replace(/`/g, "")}\` WHERE _id = ? AND organizationId = ?;`;
+                                    queryParams = [data[type][i]._id, data.organizationId];
                                 } else if (isFilter) {
                                     sql = `DELETE FROM \`${array.replace(/`/g, "")}\` ${sqlWhere};`;
                                     queryParams = params;
@@ -234,13 +234,13 @@ function object(method, data) {
                                     process.emit("usage", {
                                         type: "egress",
                                         data: { sql, queryParams },
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
                                     const [runResult] = await pool.query(sql, queryParams);
                                     process.emit("usage", {
                                         type: "ingress",
                                         data: runResult,
-                                        organization_id: data.organization_id
+                                        organizationId: data.organizationId
                                     });
 
                                     if (isFilter) {
