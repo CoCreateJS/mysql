@@ -1,3 +1,10 @@
+## [3.0.1](https://github.com/CoCreateJS/mysql/compare/v3.0.0...v3.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* update dependencies and release automation ([5bf9351](https://github.com/CoCreateJS/mysql/commit/5bf9351fcc812818171eac0065576ff7fdbbb00e))
+
 # [3.0.0](https://github.com/CoCreateJS/mysql/compare/v2.0.2...v3.0.0) (2026-12-04)
 
 
