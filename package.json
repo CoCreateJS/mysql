@@ -45,10 +45,10 @@
     "./dist": "./dist/mysql.js"
   },
   "devDependencies": {
-    "@cocreate/webpack": "^2.0.1"
+    "@cocreate/webpack": "^3.0.0"
   },
   "dependencies": {
-    "@cocreate/utils": "^2.0.2",
+    "@cocreate/utils": "^3.0.0",
     "mysql2": "^3.23.1"
   }
 }
